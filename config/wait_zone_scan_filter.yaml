@@ -1,0 +1,17 @@
+# wait_zone_scan_filter の既定値 (単体で起動するとき用。Nav2 と一緒に使うときは Nav2 のパラメータファイルに同じ節を書く)
+wait_zone_scan_filter:
+  ros__parameters:
+    low_scan_topic: "/low_scan"            # 低い物も映る scan (コストマップで避ける物)
+    high_scan_topic: "/high_scan"          # 背の高い物 (人・ロボット) だけが映る scan
+    mask_topic: "/binary_filter_mask"      # 待機範囲のマスク (BinaryFilter の filter mask)
+    avoid_scan_topic: "/avoid_scan"        # 出力: 避ける物 (obstacle_layer が見る)
+    stop_scan_topic: "/stop_scan"          # 出力: 止まる物 (collision_monitor の PolygonStop が見る)
+    global_frame: "map"
+    mask_threshold: 50.0     # マスクの値がこれより大きい格子が範囲の中 (BinaryFilter の flip_threshold と同じ)
+    match_radius: 0.35       # /stop_scan の点からこの距離 [m] 以内の /low_scan の点を除く (胴と足のずれ + 時刻のずれ)
+    high_scan_timeout: 0.3   # /low_scan と時刻がこれ以上 [s] 離れた /high_scan は使わない
+    # BinaryFilter の escape 中 (ロボットが範囲の中なのに /binary_state が false) は分けずに通し、
+    # 置いたままの背の高い物をコストマップで避けて抜けられるようにする (ロボットがその範囲を出るまで)
+    binary_state_topic: "/binary_state"
+    robot_frame: "base_link"
+    escape_detect_time: 0.5  # 範囲の中で /binary_state が false のまま、この時間 [s] で escape とみなす
